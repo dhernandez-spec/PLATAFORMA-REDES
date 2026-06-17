@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plataforma — Inicio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="css/platform.css">
+</head>
+<body>
+<div id="app" style="display:none">
+<aside class="sidebar" id="sidebar"></aside>
+<main class="main-content">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title" id="greeting"></div>
+      <div class="topbar-sub" id="brand-sub"></div>
+    </div>
+    <div style="font-size:11px;color:#333" id="topbar-date"></div>
+  </header>
+  <div class="page-body">
+    <div class="dash-stats" id="dash-stats"></div>
+    <div class="dash-grid" id="dash-grid"></div>
+    <div class="section-label">Próximas publicaciones (7 días)</div>
+    <div id="upcoming-list"></div>
+    <div class="section-label" style="margin-top:18px" id="ret-label"></div>
+    <div id="ret-list"></div>
+  </div>
+</main>
+</div>
+<script src="js/brands.js"></script>
+<script src="js/data.js"></script>
+<script>
+const user = requireAuth();
+const brand = BRANDS[user.empresa] || BRANDS.zuma;
+const empData = DATA[user.empresa] || [];
+document.getElementById('app').style.display = 'flex';
+document.body.style.background = brand.bg;
+document.getElementById('sidebar').innerHTML = buildSidebar(user, brand, 'dashboard');
+
+const hour = new Date().getHours();
+const greet = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+document.getElementById('greeting').textContent = `${greet}, ${user.name.split(' ')[0]} 👋`;
+document.getElementById('brand-sub').textContent = brand.name + ' — Plataforma de contenido';
+document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+const total = empData.length;
+const listos = empData.filter(d=>d.sp==='Listo').length;
+const proceso = empData.filter(d=>d.sp==='En proceso').length;
+const ret = empData.filter(d=>d.sc==='Retrasado').length;
+const conCopy = empData.filter(d=>d.cop&&d.cop.trim()).length;
+document.getElementById('dash-stats').innerHTML = `
+  <div class="dash-stat"><div class="ds-val">${total}</div><div class="ds-label">Total</div></div>
+  <div class="dash-stat"><div class="ds-val" style="color:${brand.accent}">${listos}</div><div class="ds-label">Publicados</div></div>
+  <div class="dash-stat"><div class="ds-val" style="color:#D4920A">${proceso}</div><div class="ds-label">En proceso</div></div>
+  <div class="dash-stat"><div class="ds-val" style="color:#D94040">${ret}</div><div class="ds-label">Retrasados</div></div>
+  <div class="dash-stat"><div class="ds-val" style="color:${brand.secondary}">${conCopy}</div><div class="ds-label">Copy IA</div></div>
+`;
+document.getElementById('dash-grid').innerHTML = `
+  <a href="parrilla.html" class="dash-card">
+    <div class="dc-icon" style="background:${brand.accentDim};color:${brand.accent}"><i class="ti ti-calendar"></i></div>
+    <div><div class="dc-title">Parrilla de contenido</div><div class="dc-desc">Calendario, lista de entradas, status y generador de copys con IA.</div></div>
+    <div class="dc-arrow"><i class="ti ti-arrow-right"></i></div>
+  </a>
+  <a href="graficos.html" class="dash-card">
+    <div class="dc-icon" style="background:${brand.accentDim.replace(brand.accent,brand.secondary)};color:${brand.secondary}"><i class="ti ti-photo"></i></div>
+    <div><div class="dc-title">Gráficos para Instagram</div><div class="dc-desc">Plantillas + IA para crear imágenes de ${brand.name}. Conectado a Canva.</div></div>
+    <div class="dc-arrow"><i class="ti ti-arrow-right"></i></div>
+  </a>
+`;
+
+function catCol(c){const CC=window.CAT_COLORS_MAP&&window.CAT_COLORS_MAP[user.empresa]||{};return CC[c]||{bar:'#555'};}
+function statusCol(sp,sc){const SC={'Listo':'#52A93F','En proceso':'#D4920A','Retrasado':'#D94040','Programado':'#3A85D4','En curso':'#7B6FD8'};return sc==='Retrasado'?SC['Retrasado']:SC[sp]||SC['En curso'];}
+
+const today=new Date();today.setHours(0,0,0,0);
+const in7=new Date(today);in7.setDate(in7.getDate()+7);
+const upcoming=empData.filter(d=>{if(!d.f)return false;const dt=new Date(d.f+'T12:00:00');return dt>=today&&dt<=in7&&d.sp!=='Listo';}).sort((a,b)=>new Date(a.f)-new Date(b.f)).slice(0,5);
+const upEl=document.getElementById('upcoming-list');
+upEl.innerHTML=upcoming.length?upcoming.map(d=>`<div class="upcoming-item"><div class="up-bar" style="background:${catCol(d.c).bar}"></div><div style="flex:1;overflow:hidden"><div class="up-name">${d.n}</div><div class="up-cat">${d.c}${d.r?' · '+d.r:''}</div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:10px;font-weight:600;color:#555">${d.f?d.f.split('-').slice(2).join('/')+'/'+d.f.split('-')[1]:''}</div><div style="display:flex;align-items:center;gap:3px;justify-content:flex-end;margin-top:3px"><div style="width:5px;height:5px;border-radius:50%;background:${statusCol(d.sp,d.sc)}"></div><span style="font-size:9px;color:#444">${d.sp}</span></div></div></div>`).join('')
+:`<div style="color:#333;font-size:12px;padding:14px">Sin publicaciones pendientes en los próximos 7 días.</div>`;
+
+const retList=empData.filter(d=>d.sc==='Retrasado');
+document.getElementById('ret-label').innerHTML=`Retrasados${retList.length?` <span style="color:#D94040">(${retList.length})</span>`:''}`;
+document.getElementById('ret-list').innerHTML=retList.length?retList.map(d=>`<div class="upcoming-item" style="border-color:rgba(217,64,64,.1)"><div class="up-bar" style="background:#D94040"></div><div style="flex:1;overflow:hidden"><div class="up-name">${d.n}</div><div class="up-cat">${d.c}${d.r?' · '+d.r:''}</div></div><div><div class="ret-badge">RETRASADO</div></div></div>`).join('')
+:`<div style="color:#333;font-size:12px;padding:14px">¡Sin retrasados! Todo al día.</div>`;
+</script>
+</body>
+</html>

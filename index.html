@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zuma Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#0A0A0A;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.bg-glow{position:absolute;width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;transition:background .6s;background:radial-gradient(circle,rgba(200,240,74,.06) 0%,transparent 70%)}
+.card{background:#161616;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:38px 34px;width:100%;max-width:420px;position:relative;z-index:1}
+.step{display:none}.step.active{display:block}
+.step-label{font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.07em;text-align:center;margin-bottom:20px}
+.emp-grid{display:flex;flex-direction:column;gap:9px}
+.emp-card{display:flex;align-items:center;gap:13px;padding:13px 15px;background:#111;border:1px solid rgba(255,255,255,.07);border-radius:12px;cursor:pointer;transition:all .2s;width:100%;text-align:left;font-family:inherit}
+.emp-card:hover{border-color:rgba(255,255,255,.16);background:#181818}
+.emp-card.sel{border-width:2px}
+.emp-icon{width:44px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.emp-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px}
+.emp-tag{font-size:11px;color:#555}
+.emp-check{width:19px;height:19px;border-radius:50%;border:1.5px solid #2a2a2a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;color:transparent;transition:all .2s;margin-left:auto}
+.btn-cont{width:100%;padding:13px;border:none;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;background:#1a1a1a;color:#333;transition:all .3s;pointer-events:none}
+.btn-cont.ready{pointer-events:all}
+.back-btn{background:none;border:none;color:#555;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;margin-bottom:18px;font-family:inherit;padding:0}
+.back-btn:hover{color:#888}
+.brand-hdr{text-align:center;margin-bottom:22px}
+.tab-row{display:flex;background:#111;border-radius:10px;padding:3px;margin-bottom:20px}
+.tab-btn{flex:1;padding:8px;border:none;border-radius:8px;font-size:13px;font-weight:500;color:#555;cursor:pointer;background:none;font-family:inherit;transition:all .2s}
+.tab-btn.active{background:#222;color:#fff}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:11px;font-weight:600;color:#666;margin-bottom:5px}
+.fg input{width:100%;padding:10px 36px 10px 12px;background:#111;border:1px solid rgba(255,255,255,.08);border-radius:9px;font-size:13px;color:#fff;outline:none;font-family:inherit;transition:border-color .2s}
+.fg input:focus{border-color:rgba(255,255,255,.22)}
+.fg input::placeholder{color:#2a2a2a}
+.pass-wrap{position:relative}
+.pass-eye{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#444;font-size:15px}
+.pass-eye:hover{color:#888}
+.btn-sub{width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;transition:opacity .15s}
+.btn-sub:hover{opacity:.88}
+.err{background:rgba(217,64,64,.12);border:1px solid rgba(217,64,64,.25);border-radius:8px;padding:9px 12px;font-size:12px;color:#F09595;margin-bottom:13px;display:none}
+.suc{background:rgba(77,217,192,.1);border:1px solid rgba(77,217,192,.25);border-radius:8px;padding:9px 12px;font-size:12px;color:#4DD9C0;margin-bottom:13px;display:none}
+.foot{text-align:center;margin-top:16px;font-size:11px;color:#444}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,.15);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow" id="glow"></div>
+<div class="card">
+
+  <!-- STEP 1: EMPRESA -->
+  <div class="step active" id="s1">
+    <div class="step-label">¿Con qué empresa vas a trabajar hoy?</div>
+    <div class="emp-grid">
+
+      <button class="emp-card" id="eb-zuma" onclick="selEmp('zuma')">
+        <div class="emp-icon">
+          <svg width="52" height="22" viewBox="0 0 220 90" fill="none">
+            <path d="M8 14 L50 14 L8 76 L50 76" stroke="#C8F04A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 17 L50 17 L11 73 L50 73" stroke="#C8F04A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/>
+            <path d="M63 14 L63 55 Q63 76 80 76 Q97 76 97 55 L97 14" stroke="#C8F04A" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <path d="M67 14 L67 54 Q67 72 80 72 Q93 72 93 54 L93 14" stroke="#C8F04A" stroke-width="3" stroke-linecap="round" fill="none" opacity=".4"/>
+            <path d="M110 76 L110 14 L129 48 L148 14 L148 76" stroke="#C8F04A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M113 76 L113 18 L129 48 L145 18 L145 76" stroke="#C8F04A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".4"/>
+            <path d="M163 76 L181 14 L199 76" stroke="#C8F04A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M166 76 L181 18 L196 76" stroke="#C8F04A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".4"/>
+            <line x1="170" y1="54" x2="192" y2="54" stroke="#C8F04A" stroke-width="9" stroke-linecap="round"/>
+            <line x1="171" y1="50" x2="191" y2="50" stroke="#C8F04A" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+          </svg>
+        </div>
+        <div style="flex:1"><div class="emp-name">Zuma Talent</div><div class="emp-tag">Agencia de actores y talento</div></div>
+        <div class="emp-check" id="chk-zuma"><i class="ti ti-check" style="font-size:11px"></i></div>
+      </button>
+
+      <button class="emp-card" id="eb-escena" onclick="selEmp('escena')">
+        <div class="emp-icon">
+          <div style="font-family:'Playfair Display',serif;font-size:12px;white-space:nowrap">
+            <span style="color:#fff;font-weight:700">ESCENA</span><span style="color:#E05555;font-weight:700"> •</span><span style="color:#4DD9C0;font-style:italic;font-weight:700"> LIVE</span>
+          </div>
+        </div>
+        <div style="flex:1"><div class="emp-name">Escena Live</div><div class="emp-tag">Agencia de entretenimiento</div></div>
+        <div class="emp-check" id="chk-escena"><i class="ti ti-check" style="font-size:11px"></i></div>
+      </button>
+
+      <button class="emp-card" id="eb-seedz" onclick="selEmp('seedz')">
+        <div class="emp-icon">
+          <div style="display:flex;align-items:baseline;font-family:'Inter',sans-serif;font-weight:800">
+            <span style="color:#F47B20;font-size:16px">seed</span><span style="color:#3BA8D4;font-size:20px">Z</span>
+          </div>
+        </div>
+        <div style="flex:1"><div class="emp-name">Seedz Talent</div><div class="emp-tag">Talent Developer</div></div>
+        <div class="emp-check" id="chk-seedz"><i class="ti ti-check" style="font-size:11px"></i></div>
+      </button>
+    </div>
+    <button class="btn-cont" id="btn-cont" onclick="goS2()">Continuar <i class="ti ti-arrow-right"></i></button>
+  </div>
+
+  <!-- STEP 2: LOGIN -->
+  <div class="step" id="s2">
+    <button class="back-btn" onclick="goS1()"><i class="ti ti-arrow-left"></i> Cambiar empresa</button>
+    <div class="brand-hdr" id="brand-hdr"></div>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tl" onclick="setTab('l')">Iniciar sesión</button>
+      <button class="tab-btn" id="tr" onclick="setTab('r')">Crear cuenta</button>
+    </div>
+    <div id="err" class="err"></div>
+    <div id="suc" class="suc"></div>
+
+    <div id="fl">
+      <div class="fg"><label>Correo electrónico</label><input type="email" id="le" placeholder="tu@correo.com" autocomplete="email"></div>
+      <div class="fg"><label>Contraseña</label>
+        <div class="pass-wrap"><input type="password" id="lp" placeholder="••••••••"><button class="pass-eye" onclick="tp('lp',this)" type="button"><i class="ti ti-eye"></i></button></div>
+      </div>
+      <button class="btn-sub" id="bs" onclick="doLogin()"><span id="bs-txt">Entrar</span></button>
+      <div class="foot">¿Sin cuenta? <span style="cursor:pointer" id="link-reg" onclick="setTab('r')">Solicita acceso</span></div>
+    </div>
+
+    <div id="fr" style="display:none">
+      <div class="fg"><label>Nombre completo</label><input type="text" id="rn" placeholder="Tu nombre"></div>
+      <div class="fg"><label>Correo electrónico</label><input type="email" id="re" placeholder="tu@correo.com"></div>
+      <div class="fg"><label>Contraseña</label>
+        <div class="pass-wrap"><input type="password" id="rp" placeholder="Mínimo 6 caracteres"></div>
+      </div>
+      <div class="fg"><label>Confirmar contraseña</label>
+        <div class="pass-wrap"><input type="password" id="rp2" placeholder="Repite tu contraseña"></div>
+      </div>
+      <button class="btn-sub" id="bs2" onclick="doReg()"><span>Crear cuenta</span></button>
+      <div class="foot">Solo correos autorizados pueden registrarse.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+// CORREOS AUTORIZADOS — edita aquí
+// ══════════════════════════════
+const AUTH = {
+  zuma:   ['dhernandez@zumatalent.com','msoto@zumatalent.com','nfernandez@zumatalent.com','mfgarcia@zumatalent.com','mmoran@zumatalent.com'],
+  escena: ['dhernandez@zumatalent.com','msoto@zumatalent.com','nfernandez@zumatalent.com','mfgarcia@zumatalent.com','mmoran@zumatalent.com'],
+  seedz:  ['dhernandez@zumatalent.com','msoto@zumatalent.com','nfernandez@zumatalent.com','mfgarcia@zumatalent.com','mmoran@zumatalent.com'],
+};
+const BRANDS = {
+  zuma:   {name:'Zuma Talent',   color:'#C8F04A', tcolor:'#111', glow:'rgba(200,240,74,.06)'},
+  escena: {name:'Escena Live',   color:'#4DD9C0', tcolor:'#111', glow:'rgba(77,217,192,.06)'},
+  seedz:  {name:'Seedz Talent',  color:'#F47B20', tcolor:'#fff', glow:'rgba(244,123,32,.06)'},
+};
+let emp = null;
+
+function selEmp(id) {
+  emp = id;
+  const b = BRANDS[id];
+  document.querySelectorAll('.emp-card').forEach(c => { c.classList.remove('sel'); c.style.borderColor = ''; });
+  document.querySelectorAll('.emp-check').forEach(c => { c.style.background = 'transparent'; c.style.borderColor = '#2a2a2a'; c.style.color = 'transparent'; });
+  const card = document.getElementById('eb-' + id);
+  card.classList.add('sel'); card.style.borderColor = b.color;
+  const chk = document.getElementById('chk-' + id);
+  chk.style.background = b.color; chk.style.borderColor = b.color; chk.style.color = b.tcolor;
+  document.getElementById('glow').style.background = `radial-gradient(circle,${b.glow} 0%,transparent 70%)`;
+  const btn = document.getElementById('btn-cont');
+  btn.classList.add('ready'); btn.style.background = b.color; btn.style.color = b.tcolor;
+}
+
+function goS2() {
+  if (!emp) return;
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.add('active');
+  const b = BRANDS[emp];
+  document.getElementById('brand-hdr').innerHTML = `<div style="font-size:13px;font-weight:600;color:${b.color};margin-bottom:3px">${b.name}</div><div style="font-size:11px;color:#444">Ingresa tus credenciales</div>`;
+  document.getElementById('bs').style.background = b.color;
+  document.getElementById('bs').style.color = b.tcolor;
+  document.getElementById('bs2').style.background = b.color;
+  document.getElementById('bs2').style.color = b.tcolor;
+  document.getElementById('link-reg').style.color = b.color;
+}
+function goS1() { document.getElementById('s2').classList.remove('active'); document.getElementById('s1').classList.add('active'); hideMsg(); }
+function setTab(t) {
+  document.getElementById('fl').style.display = t === 'l' ? 'block' : 'none';
+  document.getElementById('fr').style.display = t === 'r' ? 'block' : 'none';
+  document.getElementById('tl').classList.toggle('active', t === 'l');
+  document.getElementById('tr').classList.toggle('active', t === 'r');
+  hideMsg();
+}
+function showErr(m) { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; document.getElementById('suc').style.display = 'none'; }
+function showSuc(m) { const e = document.getElementById('suc'); e.textContent = m; e.style.display = 'block'; document.getElementById('err').style.display = 'none'; }
+function hideMsg() { document.getElementById('err').style.display = 'none'; document.getElementById('suc').style.display = 'none'; }
+function tp(id, btn) { const i = document.getElementById(id); const s = i.type === 'text'; i.type = s ? 'password' : 'text'; btn.querySelector('i').className = s ? 'ti ti-eye' : 'ti ti-eye-off'; }
+function getUsers() { return JSON.parse(localStorage.getItem('zuma_users') || '{}'); }
+function saveUsers(u) { localStorage.setItem('zuma_users', JSON.stringify(u)); }
+
+function doLogin() {
+  const email = document.getElementById('le').value.trim().toLowerCase();
+  const pass = document.getElementById('lp').value;
+  hideMsg();
+  if (!email || !pass) { showErr('Completa todos los campos.'); return; }
+  const users = getUsers();
+  const key = emp + ':' + email;
+  if (!users[key]) { showErr('Correo no encontrado. ¿Ya tienes cuenta?'); return; }
+  if (users[key].pass !== btoa(pass)) { showErr('Contraseña incorrecta.'); return; }
+  const btn = document.getElementById('bs');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  localStorage.setItem('zuma_session', JSON.stringify({ email, name: users[key].name, empresa: emp, ts: Date.now() }));
+  setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
+}
+
+function doReg() {
+  const name = document.getElementById('rn').value.trim();
+  const email = document.getElementById('re').value.trim().toLowerCase();
+  const pass = document.getElementById('rp').value;
+  const pass2 = document.getElementById('rp2').value;
+  hideMsg();
+  if (!name || !email || !pass || !pass2) { showErr('Completa todos los campos.'); return; }
+  if (!AUTH[emp].includes(email)) { showErr('Este correo no está autorizado para ' + BRANDS[emp].name + '.'); return; }
+  if (pass.length < 6) { showErr('La contraseña debe tener mínimo 6 caracteres.'); return; }
+  if (pass !== pass2) { showErr('Las contraseñas no coinciden.'); return; }
+  const users = getUsers();
+  const key = emp + ':' + email;
+  if (users[key]) { showErr('Ya existe una cuenta. Inicia sesión.'); return; }
+  users[key] = { name, pass: btoa(pass), empresa: emp, created: Date.now() };
+  saveUsers(users);
+  showSuc('¡Cuenta creada! Ahora puedes iniciar sesión.');
+  setTimeout(() => setTab('l'), 1600);
+}
+
+// Verificar sesión existente
+try {
+  const s = JSON.parse(localStorage.getItem('zuma_session') || '{}');
+  if (s.ts && Date.now() - s.ts < 8 * 60 * 60 * 1000) window.location.href = 'dashboard.html';
+} catch(e) {}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.getElementById('s2').classList.contains('active')) { document.getElementById('tl').classList.contains('active') ? doLogin() : doReg(); } });
+</script>
+</body>
+</html>
